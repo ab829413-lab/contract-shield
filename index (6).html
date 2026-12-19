@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>درع العقود</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f4f0; --surface:#ffffff; --text:#1e2422; --muted:#6b7570;
+  --border:#e4e0d8; --primary:#0f6a56; --primary-ink:#ffffff;
+  --warn:#b45309; --danger:#b91c1c; --locked:rgba(15,106,86,.06);
+  --radius:16px; color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#13181a; --surface:#1b2224; --text:#eef2f0; --muted:#95a19c;
+    --border:#2a3234; --locked:rgba(255,255,255,.05);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#13181a; --surface:#1b2224; --text:#eef2f0; --muted:#95a19c;
+  --border:#2a3234; --locked:rgba(255,255,255,.05);
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Cairo,'Segoe UI',Tahoma,Arial,sans-serif;line-height:1.6;}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--border);padding:14px 16px;z-index:5;}
+header h1{margin:0;font-size:1.25rem;display:flex;align-items:center;gap:8px;}
+header p{margin:4px 0 0;color:var(--muted);font-size:.85rem;}
+main{max-width:640px;margin:0 auto;padding:16px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:16px;}
+label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 6px;}
+select,textarea,input[type=text]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;font-size:.95rem;}
+textarea{min-height:120px;resize:vertical;}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:10px;padding:11px 16px;font-size:.95rem;font-weight:700;}
+.btn-primary{background:var(--primary);color:var(--primary-ink);width:100%;margin-top:14px;}
+.btn-primary:disabled{opacity:.6;cursor:default;}
+.btn-secondary{background:transparent;color:var(--primary);border:1px solid var(--primary);}
+.btn-ghost{background:transparent;color:var(--muted);text-decoration:underline;padding:4px 0;font-weight:400;font-size:.8rem;}
+.row{display:flex;gap:10px;flex-wrap:wrap;}
+.row>*{flex:1;min-width:140px;}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;font-size:.85rem;}
+.badge.high{background:#fde2e2;color:var(--danger);}
+.badge.review{background:#fef1da;color:var(--warn);}
+.badge.safe{background:#dcf5ea;color:var(--primary);}
+.stat{color:var(--muted);font-size:.85rem;margin-top:4px;}
+.clause-box{border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:12px;background:var(--bg);}
+.clause-box h3{margin:0 0 8px;font-size:1rem;}
+.alt{background:var(--locked);border-radius:10px;padding:10px;margin-top:8px;font-size:.9rem;}
+.locked-wrap{position:relative;margin-top:16px;border-top:1px dashed var(--border);padding-top:14px;}
+.locked-list{filter:blur(3px);opacity:.55;pointer-events:none;user-select:none;}
+.locked-cta{position:absolute;inset:14px 0 0;display:flex;align-items:center;justify-content:center;}
+.unlock-panel{display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:14px;}
+.unlock-panel.open{display:block;}
+.pay-opt{border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:8px;font-size:.88rem;}
+.msg{font-size:.85rem;margin-top:8px;}
+.msg.ok{color:var(--primary);}
+.msg.err{color:var(--danger);}
+footer{max-width:640px;margin:0 auto;padding:4px 16px 32px;color:var(--muted);font-size:.78rem;text-align:center;}
+#adminPanel{display:none;}
+#adminPanel.open{display:block;}
+.code-out{font-family:monospace;font-size:1.1rem;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;margin-top:10px;letter-spacing:1px;}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin 0.8s linear infinite;vertical-align:middle;margin-left:6px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛡️ درع العقود</h1>
+  <p>افحص عقدك قبل التوقيع — معاينة أولية مجانية، والتقرير الكامل برصيد مدفوع</p>
+</header>
+<main>
+  <section class="card" id="inputCard">
+    <div class="row">
+      <div>
+        <label>الدولة</label>
+        <select id="country">
+          <option>السعودية</option><option>الإمارات</option><option>الكويت</option>
+          <option>قطر</option><option>البحرين</option><option>عُمان</option>
+          <option>مصر</option><option>العراق</option><option>الأردن</option>
+        </select>
+      </div>
+      <div>
+        <label>نوع العقد</label>
+        <select id="ctype">
+          <option value="عمل">عقد عمل</option>
+          <option value="إيجار">عقد إيجار</option>
+          <option value="تشطيب">عقد تشطيب / مقاولة</option>
+          <option value="عمل حر">عقد عمل حر / فريلانس</option>
+        </select>
+      </div>
+    </div>
+    <label>جرّب نموذج جاهز (اختياري)</label>
+    <div class="row" id="sampleRow">
+      <button class="btn-secondary" type="button" data-sample="عمل">عقد عمل</button>
+      <button class="btn-secondary" type="button" data-sample="إيجار">عقد إيجار</button>
+      <button class="btn-secondary" type="button" data-sample="تشطيب">عقد تشطيب</button>
+      <button class="btn-secondary" type="button" data-sample="عمل حر">عمل حر</button>
+    </div>
+    <label>الصق نص العقد هنا</label>
+    <textarea id="contractText" placeholder="الصق نص العقد كاملاً..."></textarea>
+    <div style="margin-top:10px;">
+      <label>أو ارفع صورة للعقد (اختياري)</label>
+      <input type="file" id="contractImage" accept="image/*" style="display:none;">
+      <button class="btn-secondary" type="button" id="chooseImageBtn" style="width:100%;">📷 ارفع صورة العقد</button>
+      <div class="stat" id="chosenFileName"></div>
+    </div>
+    <label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;"><input type="checkbox" id="privacyConsent" style="margin-top:6px;"> أوافق على إرسال نص العقد أو صورته إلى مزود خدمة الذكاء الاصطناعي لإجراء التحليل. لا يُحفظ نص العقد الأصلي في قاعدة بيانات درع العقود.</label>
+    <button class="btn-primary" id="scanBtn">افحص العقد الآن 🔍</button>
+    <div class="msg" id="scanMsg"></div>
+  </section>
+
+  <section class="card" id="historyCard">
+    <div class="row" style="align-items:center;justify-content:space-between;">
+      <strong>سجل الفحوصات (آخر 20)</strong>
+      <button class="btn-ghost" id="clearHistory" type="button">امسح السجل</button>
+    </div>
+    <div id="historyList" class="stat">ما في فحوصات محفوظة بعد.</div>
+  </section>
+
+  <section class="card" id="resultCard" style="display:none;">
+    <span class="badge" id="riskBadge"></span>
+    <div class="stat" id="statsLine"></div>
+    <div id="fraudBox"></div>
+
+    <div class="clause-box" id="topClauseBox"></div>
+
+    <div class="locked-wrap" id="lockedWrap">
+      <div class="locked-list" id="lockedList"></div>
+      <div class="locked-cta">
+        <button class="btn-secondary" id="unlockCta">فتح التقرير الكامل 🔓</button>
+      </div>
+    </div>
+
+    <div class="unlock-panel" id="unlockPanel">
+      <strong>خطوات الدفع</strong>
+      <div class="pay-opt">💳 ادفع عبر Payhip: <a id="payhipLink" href="#" target="_blank" rel="noopener">اضغط هنا للدفع</a> — بعد الدفع رح يوصلك كود التفعيل تلقائياً.</div>
+      <div class="pay-opt">📲 أو تواصل مباشرة عبر واتساب: <a id="waLink" href="#" target="_blank" rel="noopener">راسلنا</a></div>
+      <label>عندك كود تفعيل؟ أدخله هنا</label>
+      <input type="text" id="codeInput" placeholder="CS1-XXXX-XXXX-XXXX">
+      <button class="btn-primary" id="activateBtn">فعّل الكود</button>
+      <button class="btn-secondary" id="openFullReportBtn" type="button" style="width:100%;margin-top:10px;">عرض التقرير الكامل بعد التفعيل</button>
+      <div class="msg" id="activateMsg"></div>
+    </div>
+  </section>
+
+  <section class="card" id="pricingCard">
+    <strong>الأسعار والباقات</strong>
+    <div class="row" style="margin-top:10px;">
+      <div class="clause-box">
+        <h3>فحص عقد واحد</h3>
+        <div class="stat">دول الخليج: 15 ريال سعودي تقريباً</div>
+        <div class="stat">الأردن / مصر / العراق: 5 دينار أردني تقريباً</div>
+        <a id="buySingle" href="#" target="_blank" rel="noopener"><button class="btn-secondary" type="button" style="width:100%;margin-top:8px;">اشترِ فحص واحد</button></a>
+      </div>
+      <div class="clause-box">
+        <h3>باقة 5 فحوصات</h3>
+        <div class="stat">دول الخليج: 55 ريال سعودي تقريباً</div>
+        <div class="stat">الأردن / مصر / العراق: 18 دينار أردني تقريباً</div>
+        <a id="buyBundle" href="#" target="_blank" rel="noopener"><button class="btn-secondary" type="button" style="width:100%;margin-top:8px;">اشترِ الباقة</button></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="calcCard">
+    <strong>حاسبات مالية سريعة</strong>
+    <div class="stat">تقديرية وللتوعية فقط، وليست نصيحة قانونية أو مالية دقيقة — الصيغة الرسمية تختلف حسب قانون العمل في دولتك.</div>
+
+    <h3 style="margin-top:14px;">حاسبة خسارة مكافأة نهاية الخدمة</h3>
+    <div class="row">
+      <div><label>الراتب الأساسي الشهري</label><input type="text" id="calcBase" placeholder="مثال: 2000"></div>
+      <div><label>الراتب الإجمالي (أساسي + بدلات)</label><input type="text" id="calcTotal" placeholder="مثال: 3500"></div>
+    </div>
+    <label>عدد سنوات الخدمة</label>
+    <input type="text" id="calcYears" placeholder="مثال: 6">
+    <button class="btn-secondary" id="calcGratuityBtn" type="button" style="width:100%;margin-top:10px;">احسب الفرق</button>
+    <div class="msg" id="calcGratuityOut"></div>
+
+    <h3 style="margin-top:18px;">فحص عدالة الشرط الجزائي</h3>
+    <div class="row">
+      <div><label>قيمة العقد الإجمالية</label><input type="text" id="calcContractValue" placeholder="مثال: 10000"></div>
+      <div><label>قيمة الشرط الجزائي</label><input type="text" id="calcPenalty" placeholder="مثال: 2000"></div>
+    </div>
+    <button class="btn-secondary" id="calcPenaltyBtn" type="button" style="width:100%;margin-top:10px;">احسب النسبة</button>
+    <div class="msg" id="calcPenaltyOut"></div>
+  </section>
+</main>
+<footer>
+  هذه الأداة استرشادية فقط ولا تُغني عن استشارة محامٍ مختص. لا ترفع بيانات حسّاسة كرقم الهوية أو الحساب البنكي. نص العقد يُرسل لمزود الذكاء الاصطناعي ولا يُحفظ في قاعدة بياناتنا؛ يُحتفظ بالتقرير لمدة تصل إلى 30 يوماً.
+  <div id="adminPanel">
+    <input type="password" id="adminPass" placeholder="كلمة السر">
+    <div class="row" style="margin-top:8px;">
+      <button class="btn-secondary" id="genSingle">ولّد كود فحص واحد</button>
+      <button class="btn-secondary" id="genBundle">ولّد كود باقة 5 فحوصات</button>
+    </div>
+    <div class="code-out" id="genOut" style="display:none;"></div>
+  </div>
+</footer>
+
+<script>
+// إعدادات النشر: غيّر الروابط فقط، ولا تضع أي مفاتيح سرية هنا.
+const API_BASE = "https://contract-shield-api.ab829413.workers.dev/api";
+const PAYHIP_LINK_SINGLE = "https://payhip.com/b/nzWIR";
+const PAYHIP_LINK_BUNDLE = "https://payhip.com/b/2mCzg";
+document.getElementById("payhipLink").href = PAYHIP_LINK_SINGLE;
+document.getElementById("waLink").href = "https://wa.me/962780821419";
+document.getElementById("buySingle").href = PAYHIP_LINK_SINGLE;
+document.getElementById("buyBundle").href = PAYHIP_LINK_BUNDLE;
+
+// Remove the old client-side credit balance and cached full reports from the insecure version.
+localStorage.removeItem("cs_credits");
+localStorage.removeItem("cs_history");
+const TOKEN_KEY = "cs_client_token_v2";
+let lastReportId = null;
+let lastPreview = null;
+let lastCountry = "";
+let lastCtype = "";
+let lastFullReport = null;
+
+function clientToken(){
+  let token=localStorage.getItem(TOKEN_KEY);
+  if(!/^[a-f0-9]{64}$/i.test(token||"")){
+    const bytes=new Uint8Array(32); crypto.getRandomValues(bytes);
+    token=[...bytes].map(x=>x.toString(16).padStart(2,"0")).join("");
+    localStorage.setItem(TOKEN_KEY,token);
+  }
+  return token;
+}
+function authHeaders(){return {"Content-Type":"application/json","Authorization":"Bearer "+clientToken()};}
+function esc(s){const d=document.createElement("div");d.textContent=s??"";return d.innerHTML;}
+function fileToBase64(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=reject;reader.readAsDataURL(file);});}
+function showMessage(id, text, ok=false){const el=document.getElementById(id);el.className="msg "+(ok?"ok":"err");el.textContent=text;}
+async function apiPost(path,payload){
+  const response=await fetch(`${API_BASE}${path}`,{method:"POST",headers:authHeaders(),body:JSON.stringify(payload)});
+  let data={};try{data=await response.json();}catch{}
+  if(!response.ok) throw Object.assign(new Error(data.message||data.error||"request_failed"),{status:response.status,data});
+  return data;
+}
+
+async function scan(){
+  const msg=document.getElementById("scanMsg");
+  const country=document.getElementById("country").value;
+  const ctype=document.getElementById("ctype").value;
+  const text=document.getElementById("contractText").value.trim();
+  const file=document.getElementById("contractImage").files[0]||null;
+  if(!text&&!file){showMessage("scanMsg","الصق نص العقد أو ارفع صورة له أولاً.");return;}
+  if(!document.getElementById("privacyConsent").checked){showMessage("scanMsg","وافق على إرسال العقد للتحليل قبل المتابعة.");return;}
+  if(file && file.size>5*1024*1024){showMessage("scanMsg","حجم الصورة يتجاوز 5 ميغابايت.");return;}
+  if(file && !["image/jpeg","image/png","image/webp"].includes(file.type)){showMessage("scanMsg","ارفع صورة بصيغة JPG أو PNG أو WEBP.");return;}
+  if(text.length>40000){showMessage("scanMsg","النص طويل جداً. الحد الأقصى 40,000 حرف.");return;}
+  const btn=document.getElementById("scanBtn");btn.disabled=true;msg.className="msg";
+  const stages=["📄 جاري قراءة نص العقد...","🔍 جاري كشف البنود الخطرة...","⚖️ جاري تقييم المخاطر...","📝 جاري تجهيز التقرير..."];
+  let stageIdx=0;msg.textContent=stages[0];
+  const stageTimer=setInterval(()=>{stageIdx=(stageIdx+1)%stages.length;msg.textContent=stages[stageIdx];},4000);
+  try{
+    const payload={country,ctype,text,clientToken:clientToken()};
+    if(file){payload.imageBase64=await fileToBase64(file);payload.imageMime=file.type;}
+    const data=await apiPost("/analyze",payload);
+    lastReportId=data.reportId;lastPreview={riskLevel:data.riskLevel,riskyClausesCount:data.riskyClausesCount,fraudWarnings:data.fraudWarnings,topClause:data.topClause};
+    lastCountry=country;lastCtype=ctype;lastFullReport=null;
+    renderReport(lastPreview,{reportId:lastReportId,country,ctype});
+    msg.textContent="اكتملت المعاينة. التقرير التفصيلي محفوظ مؤقتاً دون نص العقد الأصلي.";
+    document.getElementById("resultCard").scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(err){
+    const message=err.status===429?"وصلت إلى حد الفحوصات المؤقت. حاول بعد دقيقة.":err.status===503?"الخدمة غير مكتملة الإعداد حالياً.":"تعذر إكمال التحليل. لم يتم خصم أي رصيد؛ حاول مرة أخرى.";
+    showMessage("scanMsg",message);
+  }finally{btn.disabled=false;clearInterval(stageTimer);}
+}
+
+function renderReport(data,opts={}){
+  document.getElementById("resultCard").style.display="block";
+  lastReportId=opts.reportId||lastReportId;lastPreview=data;lastCountry=opts.country||lastCountry;lastCtype=opts.ctype||lastCtype;
+  const badge=document.getElementById("riskBadge");
+  const map={high:["خطر مرتفع","high"],review:["يحتاج مراجعة","review"],safe:["يبدو آمناً","safe"]};
+  const [label,cls]=map[data.riskLevel]||map.review;badge.textContent=label;badge.className="badge "+cls;
+  document.getElementById("statsLine").textContent=`عدد البنود الخطرة أو الغامضة: ${data.riskyClausesCount??"-"}`;
+  const fraudBox=document.getElementById("fraudBox");
+  fraudBox.innerHTML=data.fraudWarnings?.length?"<div class='clause-box'><h3>⚠️ مؤشرات تستحق التحقق</h3>"+data.fraudWarnings.map(f=>`<div>• ${esc(f)}</div>`).join("")+"</div>":"";
+  const t=data.topClause||{};
+  document.getElementById("topClauseBox").innerHTML=`<h3>🔴 أبرز بند يحتاج الانتباه: ${esc(t.title||"")}</h3><div><strong>نص البند:</strong> ${esc(t.text||"")}</div><div style="margin-top:6px"><strong>موضع القلق:</strong> ${esc(t.explanation||"")}</div><div style="margin-top:6px"><strong>الأثر المحتمل:</strong> ${esc(t.impact||"")}</div><div class="alt"><strong>صياغة بديلة مقترحة:</strong><br>${esc(t.alternative||"")}</div>`;
+  document.getElementById("lockedList").innerHTML="<div class='clause-box'><strong>التقرير التفصيلي مقفل</strong><div>يتضمن بقية البنود، والأثر المالي المحتمل، والحماية الناقصة، وخطوة التفاوض.</div></div>";
+  setLockVisual(true);
+  document.getElementById("unlockPanel").classList.remove("open");
+  if(!opts.fromHistory) saveHistory({reportId:lastReportId,country:lastCountry,ctype:lastCtype,preview:data,unlocked:false});
+}
+function setLockVisual(locked){
+  const list=document.getElementById("lockedList"),cta=document.querySelector("#lockedWrap .locked-cta");
+  if(locked){list.classList.add("locked-list");cta.style.display="flex";}
+  else{list.classList.remove("locked-list");cta.style.display="none";}
+}
+function renderFullReport(report){
+  lastFullReport=report;setLockVisual(false);
+  const t=report.topClause||{};
+  const parts=(report.otherClauseTitles||[]).map(x=>`<div class="clause-box">${esc(x)}</div>`).join("");
+  document.getElementById("lockedList").innerHTML=parts+`<div class="clause-box"><strong>الأثر المالي المحتمل:</strong> ${esc(report.hiddenFinancialImpact||"")}</div><div class="clause-box"><strong>حماية مفقودة:</strong> ${esc(report.missingProtection||"")}</div><div class="clause-box"><strong>خطوة تفاوضية:</strong> ${esc(report.negotiationTip||"")}</div><div class="clause-box"><strong>تنبيه:</strong> ${esc(report.legalCaveat||"تحليل استرشادي وليس رأياً قانونياً.")}</div>`;
+  document.getElementById("unlockPanel").classList.remove("open");
+}
+async function openFullReport(){
+  if(!lastReportId){showMessage("activateMsg","افحص عقداً أولاً لفتح تقريره.");return;}
+  const btn=document.getElementById("openFullReportBtn");btn.disabled=true;
+  try{const data=await apiPost("/report/access",{reportId:lastReportId,clientToken:clientToken()});renderFullReport(data.report);showMessage("activateMsg",`تم فتح التقرير. الرصيد المتبقي: ${data.credits}`,true);}
+  catch(err){if(err.status===402){document.getElementById("unlockPanel").classList.add("open");showMessage("activateMsg","لا يوجد رصيد كافٍ. اشترِ من Payhip ثم أدخل مفتاح الترخيص الذي يصلك بالبريد.");}else showMessage("activateMsg","تعذر فتح التقرير. تأكد من اتصالك وحاول مجدداً.");}
+  finally{btn.disabled=false;}
+}
+function saveHistory(entry){
+  if(!entry.reportId)return;
+  const list=JSON.parse(localStorage.getItem("cs_history_v2")||"[]");
+  list.unshift({id:Date.now(),reportId:entry.reportId,country:entry.country,ctype:entry.ctype,preview:entry.preview});
+  localStorage.setItem("cs_history_v2",JSON.stringify(list.slice(0,20)));renderHistory();
+}
+function renderHistory(){
+  const box=document.getElementById("historyList"),list=JSON.parse(localStorage.getItem("cs_history_v2")||"[]");
+  if(!list.length){box.textContent="ما في فحوصات محفوظة على هذا الجهاز بعد.";return;}
+  box.innerHTML=list.map(item=>{const date=new Date(item.id).toLocaleDateString("ar-EG",{day:"numeric",month:"short"});return `<div class="clause-box" style="cursor:pointer" data-hid="${item.id}"><strong>${esc(item.ctype)} — ${esc(item.country)}</strong><div class="stat">${date} • ${esc((item.preview?.topClause||{}).title||"فحص عقد")}</div></div>`;}).join("");
+  box.querySelectorAll("[data-hid]").forEach(el=>el.addEventListener("click",()=>{const item=list.find(x=>x.id===Number(el.dataset.hid));if(!item)return;document.getElementById("country").value=item.country;document.getElementById("ctype").value=item.ctype;lastReportId=item.reportId;lastCountry=item.country;lastCtype=item.ctype;lastFullReport=null;renderReport(item.preview,{reportId:item.reportId,country:item.country,ctype:item.ctype,fromHistory:true});window.scrollTo({top:document.getElementById("resultCard").offsetTop-10,behavior:"smooth"});}));
+}
+document.getElementById("clearHistory").addEventListener("click",async()=>{
+  const entries=JSON.parse(localStorage.getItem("cs_history_v2")||"[]");
+  await Promise.all(entries.map(item=>apiPost("/report/delete",{reportId:item.reportId,clientToken:clientToken()}).catch(()=>null)));
+  localStorage.removeItem("cs_history_v2");renderHistory();
+});
+renderHistory();
+document.getElementById("scanBtn").addEventListener("click",scan);
+document.getElementById("chooseImageBtn").addEventListener("click",()=>document.getElementById("contractImage").click());
+document.getElementById("contractImage").addEventListener("change",(e)=>{
+  const f=e.target.files[0];
+  document.getElementById("chosenFileName").textContent=f?`✅ تم اختيار: ${f.name}`:"";
+});
+document.getElementById("unlockCta").addEventListener("click",()=>document.getElementById("unlockPanel").classList.add("open"));
+document.getElementById("openFullReportBtn").addEventListener("click",openFullReport);
+document.getElementById("activateBtn").addEventListener("click",async()=>{
+  const input=document.getElementById("codeInput"),btn=document.getElementById("activateBtn");
+  const code=input.value.trim();if(!code){showMessage("activateMsg","أدخل كود التفعيل أو مفتاح Payhip.");return;}
+  btn.disabled=true;
+  try{const result=await apiPost("/activate",{code,clientToken:clientToken()});showMessage("activateMsg",`تمت إضافة ${result.added||0} فحص. رصيدك الحالي: ${result.credits}`,true);input.value="";if(lastReportId)await openFullReport();}
+  catch(err){const message=err.status===409?"هذا المفتاح مستخدم مسبقاً على حساب/جهاز آخر.":err.status===503?"تفعيل Payhip غير مكتمل الإعداد.":"الكود غير صحيح أو غير مفعّل أو تعذر التحقق منه.";showMessage("activateMsg",message);}
+  finally{btn.disabled=false;}
+});
+
+if(location.hash==="#admin")document.getElementById("adminPanel").classList.add("open");
+async function generateManualCode(credits){
+  const pass=document.getElementById("adminPass").value,out=document.getElementById("genOut");out.style.display="block";out.textContent="جارٍ التحقق...";
+  try{const response=await fetch(`${API_BASE}/admin/code`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pass,credits})});const data=await response.json();if(!response.ok)throw new Error(data.error||"failed");out.textContent=data.code+` — ${data.credits} رصيد`;}
+  catch{out.textContent="تعذر إصدار الكود. تحقق من كلمة المرور وإعدادات الخادم.";}
+}
+document.getElementById("genSingle").addEventListener("click",()=>generateManualCode(1));
+document.getElementById("genBundle").addEventListener("click",()=>generateManualCode(5));
+
+const SAMPLES={
+"عمل":`عقد عمل بين شركة التقنية الحديثة والموظف. الراتب الشهري الإجمالي 3500 ريال، منها 1200 ريال راتب أساسي والباقي بدل سكن وبدل مواصلات وبدل هاتف. فترة التجربة 180 يوماً قابلة للتمديد حسب تقدير الشركة. يحق للشركة إنهاء العقد دون تعويض خلال فترة التجربة. يلتزم الموظف بسداد تكلفة تأشيرة العمل والتذكرة في حال الاستقالة قبل إتمام سنتين.`,
+"إيجار":`عقد إيجار شقة سكنية لمدة سنة. القيمة الإيجارية السنوية 6000 دينار تُدفع دفعة واحدة مقدماً. في حال تأخر المستأجر عن أي التزام، يحق للمالك إنهاء العقد فوراً دون إنذار واحتجاز كامل مبلغ التأمين. صيانة أي عطل داخل الشقة مهما كان سببه على عاتق المستأجر بالكامل.`,
+"تشطيب":`عقد تشطيب شقة بقيمة إجمالية 15000 دينار تُدفع على ثلاث دفعات. يحق للمقاول إدخال أي تعديلات على المواد أو التصميم دون الرجوع للمالك إذا رأى ذلك ضرورياً فنياً. لا يوجد جدول كميات مرفق بالعقد. مدة التنفيذ تقديرية وغير ملزمة.`,
+"عمل حر":`عقد تصميم هوية بصرية لعميل بقيمة 800 دولار. يحق للعميل طلب عدد غير محدود من التعديلات حتى رضاه التام دون أي رسوم إضافية. تنتقل جميع حقوق الملكية الفكرية للعميل فور استلام الدفعة الأولى البالغة 20% فقط من القيمة. لا يوجد جدول زمني محدد للدفعات المتبقية.`
+};
+document.querySelectorAll("#sampleRow [data-sample]").forEach(btn=>btn.addEventListener("click",()=>{const key=btn.getAttribute("data-sample");document.getElementById("ctype").value=key;document.getElementById("contractText").value=SAMPLES[key]||"";}));
+
+function num(v){const n=parseFloat(String(v).replace(/[^0-9.]/g,""));return isNaN(n)?0:n;}
+function gratuity(salary,years){if(years<=5)return salary*.5*years;return salary*.5*5+salary*(years-5);}
+document.getElementById("calcGratuityBtn").addEventListener("click",()=>{const base=num(document.getElementById("calcBase").value),total=num(document.getElementById("calcTotal").value),years=num(document.getElementById("calcYears").value),out=document.getElementById("calcGratuityOut");if(!base||!years){out.className="msg err";out.textContent="عبّي الراتب الأساسي وعدد سنوات الخدمة على الأقل.";return;}const gBase=gratuity(base,years),gTotal=total?gratuity(total,years):gBase,loss=Math.max(0,gTotal-gBase);out.className="msg";out.innerHTML=`تقدير المكافأة حسب الأساسي فقط: <strong>${gBase.toFixed(0)}</strong><br>`+(total?`لو احتُسبت على الراتب الإجمالي: <strong>${gTotal.toFixed(0)}</strong><br>الفرق (الخسارة المحتملة): <strong>${loss.toFixed(0)}</strong>`:"أدخل الراتب الإجمالي لمقارنة الفرق.");});
+document.getElementById("calcPenaltyBtn").addEventListener("click",()=>{const cv=num(document.getElementById("calcContractValue").value),pen=num(document.getElementById("calcPenalty").value),out=document.getElementById("calcPenaltyOut");if(!cv||!pen){out.className="msg err";out.textContent="عبّي قيمة العقد وقيمة الشرط الجزائي.";return;}const pct=pen/cv*100;out.className="msg";out.innerHTML=`نسبة الشرط الجزائي من قيمة العقد: <strong>${pct.toFixed(1)}%</strong><br>النسبة الحسابية وحدها لا تحدد قانونية الشرط أو قابليته للتنفيذ؛ تختلف المعايير باختلاف الدولة والعقد والضرر الفعلي.`;});
+</script>
+</body>
+</html>
